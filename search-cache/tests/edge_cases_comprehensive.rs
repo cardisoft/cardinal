@@ -10,11 +10,10 @@ use std::{
 };
 use tempdir::TempDir;
 
-// Helper function to build cache and keep temp dir alive
-fn build_test_cache(files: &[&str]) -> (SearchCache, PathBuf) {
+// Helper function to build cache; caller must keep the TempDir alive.
+fn build_test_cache(files: &[&str]) -> (SearchCache, PathBuf, TempDir) {
     let temp_dir = TempDir::new("edge_cases_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir); // Keep files accessible
 
     for file in files {
         let full = root_path.join(file);
@@ -25,14 +24,13 @@ fn build_test_cache(files: &[&str]) -> (SearchCache, PathBuf) {
     }
 
     let cache = SearchCache::walk_fs(&root_path);
-    (cache, root_path)
+    (cache, root_path, temp_dir)
 }
 
 #[test]
 fn test_empty_cache() {
     let temp_dir = TempDir::new("empty_cache_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     // Create cache with no files (just root directory)
     let mut cache = SearchCache::walk_fs(&root_path);
@@ -53,7 +51,7 @@ fn test_cancellation_during_search() {
         .map(|i| format!("file_{i:04}.txt"))
         .collect::<Vec<_>>();
     let file_refs: Vec<&str> = files.iter().map(|s| s.as_str()).collect();
-    let (mut cache, _root) = build_test_cache(&file_refs);
+    let (mut cache, _root, _temp_dir) = build_test_cache(&file_refs);
 
     // Create a cancellation token with version 1
     let token_v1 = CancellationToken::new_search();
@@ -77,7 +75,6 @@ fn test_cancellation_with_stop_flag() {
 
     let temp_dir = TempDir::new("cancel_flag_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     for file in file_refs.iter() {
         let full = root_path.join(file);
@@ -124,7 +121,7 @@ fn test_special_characters_in_filenames() {
         "ファイル.txt", // Japanese characters
     ];
 
-    let (mut cache, _root) = build_test_cache(&files);
+    let (mut cache, _root, _temp_dir) = build_test_cache(&files);
 
     // Test searching for files with spaces
     let result = cache
@@ -172,7 +169,7 @@ fn test_deeply_nested_paths() {
         "a/b/c/d/e/f/g/h/i/j/file10.txt",
     ];
 
-    let (mut cache, root) = build_test_cache(&files);
+    let (mut cache, root, _temp_dir) = build_test_cache(&files);
 
     // Test searching deep nested file
     let result = cache
@@ -213,7 +210,7 @@ fn test_deeply_nested_paths() {
 #[test]
 fn test_empty_query_returns_all() {
     let files = ["file1.txt", "file2.txt", "dir1/file3.txt"];
-    let (mut cache, _root) = build_test_cache(&files);
+    let (mut cache, _root, _temp_dir) = build_test_cache(&files);
 
     // Empty query should return all nodes (or specific behavior)
     let result = cache.query_files("", CancellationToken::noop());
@@ -225,7 +222,7 @@ fn test_empty_query_returns_all() {
 #[test]
 fn test_no_results_found() {
     let files = ["test1.txt", "test2.txt", "test3.txt"];
-    let (mut cache, _root) = build_test_cache(&files);
+    let (mut cache, _root, _temp_dir) = build_test_cache(&files);
 
     // Search for non-existent pattern
     let result = cache
@@ -242,7 +239,7 @@ fn test_no_results_found() {
 #[test]
 fn test_single_character_searches() {
     let files = ["a.txt", "ab.txt", "abc.txt", "b.txt", "c.txt"];
-    let (mut cache, _root) = build_test_cache(&files);
+    let (mut cache, _root, _temp_dir) = build_test_cache(&files);
 
     // Search for single character
     let result = cache.query_files("a", CancellationToken::noop()).unwrap();
@@ -260,7 +257,7 @@ fn test_single_character_searches() {
 #[test]
 fn test_case_sensitivity() {
     let files = ["File.txt", "file.txt", "FILE.txt"];
-    let (mut cache, _root) = build_test_cache(&files);
+    let (mut cache, _root, _temp_dir) = build_test_cache(&files);
 
     // Case sensitive search
     let result = cache
@@ -309,7 +306,7 @@ fn test_extension_filter_edge_cases() {
         "multiple.dots.in.name.txt",
     ];
 
-    let (mut cache, _root) = build_test_cache(&files);
+    let (mut cache, _root, _temp_dir) = build_test_cache(&files);
 
     // Test single extension
     let result = cache
@@ -346,7 +343,7 @@ fn test_boolean_operations_edge_cases() {
         "blueberry.txt",
     ];
 
-    let (mut cache, _root) = build_test_cache(&files);
+    let (mut cache, _root, _temp_dir) = build_test_cache(&files);
 
     // Test AND with no results
     let result = cache
@@ -401,7 +398,7 @@ fn test_regex_edge_cases() {
         "test-123.txt",
     ];
 
-    let (mut cache, _root) = build_test_cache(&files);
+    let (mut cache, _root, _temp_dir) = build_test_cache(&files);
 
     // Test anchor patterns
     let result = cache
@@ -434,7 +431,7 @@ fn test_wildcard_edge_cases() {
         "afile.txt",
     ];
 
-    let (mut cache, _root) = build_test_cache(&files);
+    let (mut cache, _root, _temp_dir) = build_test_cache(&files);
 
     // Test single asterisk at start
     let result = cache
@@ -479,7 +476,7 @@ fn test_path_filter_boundary_cases() {
         "dir2/file.txt",
     ];
 
-    let (mut cache, root) = build_test_cache(&files);
+    let (mut cache, root, _temp_dir) = build_test_cache(&files);
 
     // Test parent with root directory
     let query = format!("parent:{}", root.display());
@@ -521,7 +518,7 @@ fn test_duplicate_filenames_different_paths() {
         "dir1/subdir/file.txt",
     ];
 
-    let (mut cache, _root) = build_test_cache(&files);
+    let (mut cache, _root, _temp_dir) = build_test_cache(&files);
 
     // Search for common filename
     let result = cache
@@ -540,7 +537,6 @@ fn test_duplicate_filenames_different_paths() {
 fn test_size_filter_edge_cases() {
     let temp_dir = TempDir::new("size_filter_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     // Create files of different sizes
     std::fs::write(root_path.join("empty.txt"), b"").unwrap();
@@ -584,7 +580,7 @@ fn test_size_filter_edge_cases() {
 #[test]
 fn test_highlights_extraction() {
     let files = ["test.txt", "example.txt"];
-    let (mut cache, _root) = build_test_cache(&files);
+    let (mut cache, _root, _temp_dir) = build_test_cache(&files);
 
     // Test that highlights are extracted
     let result = cache
@@ -620,7 +616,7 @@ fn test_highlights_extraction() {
 #[test]
 fn test_total_files_count() {
     let files = ["file1.txt", "file2.txt", "dir/file3.txt"];
-    let (cache, _root) = build_test_cache(&files);
+    let (cache, _root, _temp_dir) = build_test_cache(&files);
 
     let total = cache.get_total_files();
     // Should count all files + directories
@@ -630,7 +626,7 @@ fn test_total_files_count() {
 #[test]
 fn test_query_with_home_directory_expansion() {
     let files = ["test.txt"];
-    let (mut cache, _root) = build_test_cache(&files);
+    let (mut cache, _root, _temp_dir) = build_test_cache(&files);
 
     // Test with tilde (should be expanded or handled)
     // This might fail or be handled depending on implementation
@@ -642,7 +638,7 @@ fn test_query_with_home_directory_expansion() {
 #[test]
 fn test_malformed_queries() {
     let files = ["test.txt"];
-    let (mut cache, _root) = build_test_cache(&files);
+    let (mut cache, _root, _temp_dir) = build_test_cache(&files);
 
     // Test various malformed queries
     let malformed = [
