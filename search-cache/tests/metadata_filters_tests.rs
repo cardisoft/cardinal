@@ -7,10 +7,9 @@ use search_cancel::CancellationToken;
 use std::{path::PathBuf, time::Duration};
 use tempdir::TempDir;
 
-fn build_cache_with_files(files: &[(&str, &[u8])]) -> (SearchCache, PathBuf) {
+fn build_cache_with_files(files: &[(&str, &[u8])]) -> (SearchCache, PathBuf, TempDir) {
     let temp_dir = TempDir::new("metadata_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     for (filename, content) in files {
         let full_path = root_path.join(filename);
@@ -21,7 +20,7 @@ fn build_cache_with_files(files: &[(&str, &[u8])]) -> (SearchCache, PathBuf) {
     }
 
     let cache = SearchCache::walk_fs(&root_path);
-    (cache, root_path)
+    (cache, root_path, temp_dir)
 }
 
 #[test]
@@ -31,7 +30,7 @@ fn test_size_filter_exact_match() {
         ("exact_200.txt", &[b'b'; 200][..]),
         ("exact_300.txt", &[b'c'; 300][..]),
     ];
-    let (mut cache, _root) = build_cache_with_files(&files);
+    let (mut cache, _root, _temp_dir) = build_cache_with_files(&files);
 
     // Exact size match
     let result = cache
@@ -50,7 +49,7 @@ fn test_size_filter_greater_than() {
         ("medium.txt", &[b'b'; 500][..]),
         ("large.txt", &[b'c'; 5000][..]),
     ];
-    let (mut cache, _root) = build_cache_with_files(&files);
+    let (mut cache, _root, _temp_dir) = build_cache_with_files(&files);
 
     // Greater than 100 bytes
     let result = cache
@@ -68,7 +67,7 @@ fn test_size_filter_less_than() {
         ("small.txt", &[b'b'; 100][..]),
         ("large.txt", &[b'c'; 1000][..]),
     ];
-    let (mut cache, _root) = build_cache_with_files(&files);
+    let (mut cache, _root, _temp_dir) = build_cache_with_files(&files);
 
     // Less than 200 bytes
     let result = cache
@@ -87,7 +86,7 @@ fn test_size_filter_range() {
         ("file3.txt", &[b'c'; 1000][..]),
         ("file4.txt", &[b'd'; 2000][..]),
     ];
-    let (mut cache, _root) = build_cache_with_files(&files);
+    let (mut cache, _root, _temp_dir) = build_cache_with_files(&files);
 
     // Range: 200 to 1500 bytes
     let result = cache
@@ -106,7 +105,7 @@ fn test_size_filter_with_units() {
         ("100k.txt", &vec![b'c'; 100 * 1024][..]),
         ("1m.txt", &vec![b'd'; 1024 * 1024][..]),
     ];
-    let (mut cache, _root) = build_cache_with_files(&files);
+    let (mut cache, _root, _temp_dir) = build_cache_with_files(&files);
 
     // Size in KB
     let result = cache
@@ -129,7 +128,6 @@ fn test_size_filter_with_units() {
 fn test_file_type_filter_file() {
     let temp_dir = TempDir::new("file_type_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     std::fs::File::create(root_path.join("regular.txt")).unwrap();
     std::fs::create_dir(root_path.join("directory")).unwrap();
@@ -150,7 +148,6 @@ fn test_file_type_filter_file() {
 fn test_folder_type_filter() {
     let temp_dir = TempDir::new("folder_type_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     std::fs::create_dir(root_path.join("dir1")).unwrap();
     std::fs::create_dir(root_path.join("dir2")).unwrap();
@@ -171,7 +168,6 @@ fn test_folder_type_filter() {
 fn test_combined_size_and_type_filter() {
     let temp_dir = TempDir::new("combined_filter_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     std::fs::write(root_path.join("small.txt"), vec![b'a'; 100]).unwrap();
     std::fs::write(root_path.join("large.txt"), vec![b'b'; 10000]).unwrap();
@@ -195,7 +191,7 @@ fn test_size_filter_zero_bytes() {
         ("empty2.txt", &[][..]),
         ("nonempty.txt", &[b'a'][..]),
     ];
-    let (mut cache, _root) = build_cache_with_files(&files);
+    let (mut cache, _root, _temp_dir) = build_cache_with_files(&files);
 
     // Exact zero size
     let result = cache
@@ -212,7 +208,7 @@ fn test_size_filter_edge_values() {
         ("one_byte.txt", &[b'a'][..]),
         ("max_byte.txt", &[b'b'; 255][..]),
     ];
-    let (mut cache, _root) = build_cache_with_files(&files);
+    let (mut cache, _root, _temp_dir) = build_cache_with_files(&files);
 
     // Single byte
     let result = cache
@@ -233,7 +229,6 @@ fn test_size_filter_edge_values() {
 fn test_date_modified_filter_recent() {
     let temp_dir = TempDir::new("date_modified_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     // Create files (they will have current timestamp)
     std::fs::File::create(root_path.join("recent.txt")).unwrap();
@@ -255,7 +250,6 @@ fn test_date_modified_filter_recent() {
 fn test_date_created_filter() {
     let temp_dir = TempDir::new("date_created_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     std::fs::File::create(root_path.join("created_today.txt")).unwrap();
 
@@ -274,7 +268,6 @@ fn test_date_created_filter() {
 fn test_metadata_lazy_loading() {
     let temp_dir = TempDir::new("lazy_metadata_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     std::fs::write(root_path.join("test.txt"), vec![b'a'; 1000]).unwrap();
 
@@ -302,7 +295,7 @@ fn test_expand_file_nodes_with_metadata() {
         ("file1.txt", &[b'a'; 100][..]),
         ("file2.txt", &[b'b'; 200][..]),
     ];
-    let (mut cache, _root) = build_cache_with_files(&files);
+    let (mut cache, _root, _temp_dir) = build_cache_with_files(&files);
 
     // Get file nodes
     let result = cache
@@ -324,7 +317,7 @@ fn test_size_comparison_operators() {
         ("200.txt", &[b'b'; 200][..]),
         ("300.txt", &[b'c'; 300][..]),
     ];
-    let (mut cache, _root) = build_cache_with_files(&files);
+    let (mut cache, _root, _temp_dir) = build_cache_with_files(&files);
 
     // >= operator
     let result = cache
@@ -352,7 +345,6 @@ fn test_size_comparison_operators() {
 fn test_type_macro_filters() {
     let temp_dir = TempDir::new("type_macro_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     let files = [
         "video.mp4",
@@ -396,7 +388,7 @@ fn test_type_macro_filters() {
 #[test]
 fn test_size_units_case_insensitive() {
     let files = [("1k.txt", &vec![b'a'; 1024][..])];
-    let (mut cache, _root) = build_cache_with_files(&files);
+    let (mut cache, _root, _temp_dir) = build_cache_with_files(&files);
 
     // Test various case combinations
     let queries = [
@@ -417,7 +409,6 @@ fn test_size_units_case_insensitive() {
 fn test_metadata_for_inaccessible_files() {
     let temp_dir = TempDir::new("inaccessible_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     let test_file = root_path.join("test.txt");
     std::fs::File::create(&test_file).unwrap();
@@ -436,7 +427,6 @@ fn test_metadata_for_inaccessible_files() {
 fn test_date_filter_with_ranges() {
     let temp_dir = TempDir::new("date_range_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     std::fs::File::create(root_path.join("file.txt")).unwrap();
 
@@ -452,7 +442,6 @@ fn test_date_filter_with_ranges() {
 fn test_combined_metadata_filters() {
     let temp_dir = TempDir::new("combined_metadata_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     std::fs::write(root_path.join("small.txt"), vec![b'a'; 100]).unwrap();
     std::fs::write(root_path.join("large.txt"), vec![b'b'; 10000]).unwrap();
@@ -481,7 +470,7 @@ fn test_size_filter_with_decimal_units() {
     let files = [
         ("1.5k.txt", &vec![b'a'; 1536][..]), // 1.5 KB
     ];
-    let (mut cache, _root) = build_cache_with_files(&files);
+    let (mut cache, _root, _temp_dir) = build_cache_with_files(&files);
 
     // Decimal size
     let result = cache
@@ -501,7 +490,6 @@ fn test_size_filter_with_decimal_units() {
 fn test_metadata_total_files_accuracy() {
     let temp_dir = TempDir::new("total_files_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     let expected_files = 10;
     for i in 0..expected_files {

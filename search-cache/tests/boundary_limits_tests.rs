@@ -10,7 +10,6 @@ use tempdir::TempDir;
 fn test_large_file_count() {
     let temp_dir = TempDir::new("large_count_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     // Create 10,000 files to stress test the cache
     for i in 0..10_000 {
@@ -39,7 +38,6 @@ fn test_large_file_count() {
 fn test_maximum_filename_length() {
     let temp_dir = TempDir::new("max_filename_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     // macOS/Unix typically limits filenames to 255 bytes
     let long_name = "a".repeat(255);
@@ -65,7 +63,6 @@ fn test_maximum_filename_length() {
 fn test_very_deep_directory_nesting() {
     let temp_dir = TempDir::new("deep_nesting_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     // Create 100 levels of nesting
     let mut current_path = root_path.clone();
@@ -90,7 +87,6 @@ fn test_very_deep_directory_nesting() {
 fn test_many_files_same_name_different_dirs() {
     let temp_dir = TempDir::new("same_name_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     // Create 1000 directories each with a file named "duplicate.txt"
     for i in 0..1000 {
@@ -117,7 +113,6 @@ fn test_many_files_same_name_different_dirs() {
 fn test_name_index_with_many_unique_names() {
     let temp_dir = TempDir::new("unique_names_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     // Create 5000 files with unique names to stress the name index
     for i in 0..5000 {
@@ -146,7 +141,6 @@ fn test_name_index_with_many_unique_names() {
 fn test_empty_directory_structures() {
     let temp_dir = TempDir::new("empty_dirs_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     // Create 100 empty directories
     for i in 0..100 {
@@ -173,7 +167,6 @@ fn test_empty_directory_structures() {
 fn test_mixed_file_and_directory_counts() {
     let temp_dir = TempDir::new("mixed_count_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     // Create mix of files and directories
     for i in 0..500 {
@@ -196,7 +189,6 @@ fn test_mixed_file_and_directory_counts() {
 fn test_slab_index_sequential_allocation() {
     let temp_dir = TempDir::new("slab_index_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     // Create files and verify slab indices are allocated
     for i in 0..1000 {
@@ -219,7 +211,6 @@ fn test_slab_index_sequential_allocation() {
 fn test_query_complexity_boolean_operations() {
     let temp_dir = TempDir::new("complex_query_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     let files = [
         "alpha_beta_gamma.txt",
@@ -250,7 +241,6 @@ fn test_query_complexity_boolean_operations() {
 fn test_extremely_long_query_string() {
     let temp_dir = TempDir::new("long_query_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     std::fs::File::create(root_path.join("test.txt")).unwrap();
 
@@ -274,7 +264,6 @@ fn test_extremely_long_query_string() {
 fn test_many_extensions_filter() {
     let temp_dir = TempDir::new("many_ext_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     // Create files with many different extensions
     let extensions = [
@@ -306,7 +295,6 @@ fn test_many_extensions_filter() {
 fn test_zero_byte_files() {
     let temp_dir = TempDir::new("zero_byte_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     // Create empty files
     for i in 0..100 {
@@ -335,7 +323,6 @@ fn test_zero_byte_files() {
 fn test_special_filenames_dot_files() {
     let temp_dir = TempDir::new("dot_files_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     // Create hidden files
     let dot_files = [".hidden", ".gitignore", ".env", ".config", ".bashrc"];
@@ -364,7 +351,6 @@ fn test_special_filenames_dot_files() {
 fn test_path_with_consecutive_dots() {
     let temp_dir = TempDir::new("consecutive_dots_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     // Create files with multiple consecutive dots
     let files = ["file..txt", "file...txt", "file....txt", "....file.txt"];
@@ -386,7 +372,6 @@ fn test_path_with_consecutive_dots() {
 fn test_directory_and_file_same_prefix() {
     let temp_dir = TempDir::new("same_prefix_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     // Create file and directory with same prefix
     std::fs::File::create(root_path.join("test")).unwrap();
@@ -412,7 +397,6 @@ fn test_directory_and_file_same_prefix() {
 fn test_cancel_large_search_operation() {
     let temp_dir = TempDir::new("cancel_large_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     // Create many files
     for i in 0..10_000 {
@@ -435,7 +419,6 @@ fn test_cancel_large_search_operation() {
 fn test_metadata_filter_on_large_set() {
     let temp_dir = TempDir::new("metadata_large_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     // Create files with different sizes
     for i in 0..1000 {
@@ -465,7 +448,6 @@ fn test_metadata_filter_on_large_set() {
 fn test_unicode_in_paths() {
     let temp_dir = TempDir::new("unicode_paths_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     let unicode_names = [
         "测试文件.txt",       // Chinese
