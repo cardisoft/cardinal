@@ -6,11 +6,9 @@ use search_cache::{SearchCache, SearchOptions};
 use search_cancel::CancellationToken;
 use tempdir::TempDir;
 
-fn build_cache() -> SearchCache {
+fn build_cache() -> (SearchCache, TempDir) {
     let temp_dir = TempDir::new("query_matrix_big").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    // Leak the TempDir so files remain accessible for the duration of the test process.
-    std::mem::forget(temp_dir);
     // Files/directories (create parents as needed).
     let files = [
         "README.md",
@@ -44,7 +42,8 @@ fn build_cache() -> SearchCache {
         }
         std::fs::File::create(full).unwrap();
     }
-    SearchCache::walk_fs(&root_path)
+    let cache = SearchCache::walk_fs(&root_path);
+    (cache, temp_dir)
 }
 
 fn run(cache: &mut SearchCache, q: &str) -> usize {
@@ -58,7 +57,7 @@ fn run(cache: &mut SearchCache, q: &str) -> usize {
 
 #[test]
 fn large_query_matrix() {
-    let mut cache = build_cache();
+    let (mut cache, _temp_dir) = build_cache();
     let matrix = [
         // Simple words
         "README",
@@ -151,7 +150,7 @@ fn large_query_matrix() {
 
 #[test]
 fn wildcard_vs_phrase_behavior_matrix() {
-    let mut cache = build_cache();
+    let (mut cache, _temp_dir) = build_cache();
     // Quoted phrases should not expand wildcards.
     let wild = run(&mut cache, "*.rs");
     let quoted = run(&mut cache, r#""*.rs""#); // This will parse as phrase containing * and .rs
@@ -160,7 +159,7 @@ fn wildcard_vs_phrase_behavior_matrix() {
 
 #[test]
 fn case_insensitive_option_matrix() {
-    let mut cache = build_cache();
+    let (mut cache, _temp_dir) = build_cache();
     let opts = SearchOptions {
         case_insensitive: true,
     };
@@ -184,7 +183,7 @@ fn case_insensitive_option_matrix() {
 
 #[test]
 fn cancellation_large_iteration() {
-    let mut cache = build_cache();
+    let (mut cache, _temp_dir) = build_cache();
     let token = CancellationToken::new_search();
     let _later = CancellationToken::new_search(); // cancel token
     let result = cache
