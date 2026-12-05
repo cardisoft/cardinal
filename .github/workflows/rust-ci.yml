@@ -16,7 +16,7 @@ env:
 jobs:
   rust:
     name: Rust ${{ matrix.name }}
-    runs-on: macos-14
+    runs-on: macos-latest
     strategy:
       fail-fast: false
       matrix:
@@ -48,7 +48,7 @@ jobs:
 
   bench:
     name: search-cache bench (large corpus)
-    runs-on: macos-14
+    runs-on: macos-latest
     # Run only on master push, manual trigger, or PRs with "perf:" title
     if: |
       github.event_name == 'push' || 
@@ -101,7 +101,7 @@ jobs:
 
   tauri:
     name: Tauri ${{ matrix.name }}
-    runs-on: macos-14
+    runs-on: macos-latest
     strategy:
       fail-fast: false
       matrix:
