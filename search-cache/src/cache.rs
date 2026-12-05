@@ -916,23 +916,23 @@ impl SearchCache {
             .collect()
     }
 
-    pub fn handle_fs_events(&mut self, events: Vec<FsEvent>) -> Result<(), HandleFSEError> {
-        let max_event_id = events.iter().map(|e| e.id).max();
-        // If rescan needed, early exit.
-        if events.iter().any(|event| {
+    /// Applies incremental updates and advances the event ID before reporting a rescan request.
+    pub fn handle_fs_events(&mut self, mut events: Vec<FsEvent>) -> Result<(), HandleFSEError> {
+        let max_event_id = events.iter().map(|event| event.id).max();
+        let watch_root = self.file_nodes.path();
+        let mut needs_rescan = false;
+        // Filter root rescan requests before deduplication to keep their descendant updates.
+        events.retain(|event| {
             if event.flag.contains(EventFlag::HistoryDone) {
-                info!("History processing done: {:?}", event);
+                info!(?event, "Filesystem event history processing done");
             }
-            if event.should_rescan(self.file_nodes.path()) {
-                info!("Event rescan: {:?}", event);
-                true
-            } else {
-                false
+            if event.should_rescan(watch_root) {
+                info!(?event, "Filesystem event requests a rescan");
+                needs_rescan = true;
+                return false;
             }
-        }) {
-            self.rescan_count = self.rescan_count.saturating_add(1);
-            return Err(HandleFSEError::Rescan);
-        }
+            true
+        });
         for scan_path in scan_paths(events) {
             info!("Scanning path: {scan_path:?}");
             let folder = self.scan_path_recursive(&scan_path);
@@ -942,6 +942,10 @@ impl SearchCache {
         }
         if let Some(max_event_id) = max_event_id {
             self.update_last_event_id(max_event_id);
+        }
+        if needs_rescan {
+            self.rescan_count = self.rescan_count.saturating_add(1);
+            return Err(HandleFSEError::Rescan);
         }
         Ok(())
     }
@@ -1047,7 +1051,7 @@ fn has_selected_ancestor(path: &Path, selected: &HashSet<PathBuf>) -> bool {
     false
 }
 
-/// Error type for `SearchCache::handle_fs_event`.
+/// Error type for `SearchCache::handle_fs_events`.
 #[derive(Debug)]
 pub enum HandleFSEError {
     /// Full rescan is required.

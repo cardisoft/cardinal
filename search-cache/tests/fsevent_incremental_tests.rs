@@ -2,7 +2,7 @@
 //! Covers: add, remove, rename operations, rescan triggers, event batching
 
 use cardinal_sdk::{EventFlag, FsEvent};
-use search_cache::SearchCache;
+use search_cache::{HandleFSEError, SearchCache};
 use search_cancel::CancellationToken;
 use std::path::PathBuf;
 use tempdir::TempDir;
@@ -380,6 +380,56 @@ fn test_rescan_trigger_on_root_changed() {
 
     let result = cache.handle_fs_events(vec![event]);
     assert!(result.is_err(), "RootChanged should trigger rescan error");
+}
+
+#[test]
+fn rescan_requests_preserve_incremental_updates_and_event_id() {
+    let (mut cache, root, _temp_dir) = build_initial_cache(&["deleted/stale.txt", "kept.txt"]);
+    let deleted_dir = root.join("deleted");
+    let added_file = root.join("added.txt");
+    let start_id = cache.last_event_id();
+    assert!(cache.node_index_for_path(&deleted_dir).is_some());
+    std::fs::remove_dir_all(&deleted_dir).unwrap();
+    std::fs::File::create(&added_file).unwrap();
+
+    let result = cache.handle_fs_events(vec![
+        FsEvent {
+            path: deleted_dir,
+            flag: EventFlag::ItemRemoved | EventFlag::ItemIsDir,
+            id: start_id + 1,
+        },
+        FsEvent {
+            path: root.clone(),
+            flag: EventFlag::RootChanged,
+            id: 0,
+        },
+        FsEvent {
+            path: root,
+            flag: EventFlag::ItemModified | EventFlag::ItemIsDir,
+            id: start_id + 4,
+        },
+        FsEvent {
+            path: "/".into(),
+            flag: EventFlag::MustScanSubDirs | EventFlag::KernelDropped,
+            id: start_id + 2,
+        },
+        FsEvent {
+            path: added_file,
+            flag: EventFlag::ItemCreated | EventFlag::ItemIsFile,
+            id: start_id + 3,
+        },
+    ]);
+
+    assert!(matches!(result, Err(HandleFSEError::Rescan)));
+    assert_eq!(cache.rescan_count(), 1);
+    for (query, count) in [("stale.txt", 0), ("added.txt", 1), ("kept.txt", 1)] {
+        let results = cache
+            .query_files(query, CancellationToken::noop())
+            .unwrap()
+            .unwrap();
+        assert_eq!(results.len(), count, "unexpected matches for {query}");
+    }
+    assert_eq!(cache.last_event_id(), start_id + 4);
 }
 
 #[test]
