@@ -240,7 +240,7 @@ fn handle_event_watcher_events(
 
     let handle_result = cache.handle_fs_events(events);
     if let Err(HandleFSEError::Rescan) = handle_result {
-        info!("Filesystem events require a full rescan");
+        info!("!!!!!!!!!! Rescan triggered !!!!!!!!");
         emit_status_bar_update(
             app_handle,
             cache.get_total_files(),
