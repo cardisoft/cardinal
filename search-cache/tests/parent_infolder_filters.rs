@@ -8,11 +8,9 @@ use std::path::PathBuf;
 use tempdir::TempDir;
 
 /// Build a test cache with nested directory structure.
-fn build_nested_cache() -> (SearchCache, PathBuf) {
+fn build_nested_cache() -> (SearchCache, PathBuf, TempDir) {
     let temp_dir = TempDir::new("parent_infolder_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    // Leak the TempDir so files remain accessible.
-    std::mem::forget(temp_dir);
 
     // Create nested structure:
     // root/
@@ -46,12 +44,12 @@ fn build_nested_cache() -> (SearchCache, PathBuf) {
     }
 
     let cache = SearchCache::walk_fs(&root_path);
-    (cache, root_path)
+    (cache, root_path, temp_dir)
 }
 
 #[test]
 fn test_parent_filter_direct_children() {
-    let (mut cache, root) = build_nested_cache();
+    let (mut cache, root, _temp_dir) = build_nested_cache();
 
     // Test parent:src - should return only direct children of src
     let src_path = root.join("src");
@@ -80,7 +78,7 @@ fn test_parent_filter_direct_children() {
 
 #[test]
 fn test_infolder_filter_recursive() {
-    let (mut cache, root) = build_nested_cache();
+    let (mut cache, root, _temp_dir) = build_nested_cache();
 
     // Test infolder:src - should return all descendants recursively
     let src_path = root.join("src");
@@ -112,7 +110,7 @@ fn test_infolder_filter_recursive() {
 
 #[test]
 fn test_parent_filter_with_pattern() {
-    let (mut cache, root) = build_nested_cache();
+    let (mut cache, root, _temp_dir) = build_nested_cache();
 
     // Test parent:src *.rs - should find only .rs files directly under src
     let src_path = root.join("src");
@@ -141,7 +139,7 @@ fn test_parent_filter_with_pattern() {
 
 #[test]
 fn test_infolder_filter_with_pattern() {
-    let (mut cache, root) = build_nested_cache();
+    let (mut cache, root, _temp_dir) = build_nested_cache();
 
     // Test infolder:src *.rs - should find all .rs files recursively under src
     let src_path = root.join("src");
@@ -170,7 +168,7 @@ fn test_infolder_filter_with_pattern() {
 
 #[test]
 fn test_parent_filter_nonexistent_path() {
-    let (mut cache, root) = build_nested_cache();
+    let (mut cache, root, _temp_dir) = build_nested_cache();
 
     // Test parent with non-existent directory
     let nonexistent = root.join("nonexistent");
@@ -184,7 +182,7 @@ fn test_parent_filter_nonexistent_path() {
 
 #[test]
 fn test_infolder_filter_nonexistent_path() {
-    let (mut cache, root) = build_nested_cache();
+    let (mut cache, root, _temp_dir) = build_nested_cache();
 
     // Test infolder with non-existent directory
     let nonexistent = root.join("nonexistent");
@@ -201,7 +199,7 @@ fn test_infolder_filter_nonexistent_path() {
 
 #[test]
 fn test_parent_filter_root() {
-    let (mut cache, root) = build_nested_cache();
+    let (mut cache, root, _temp_dir) = build_nested_cache();
 
     // Test parent at root level
     let query = format!("parent:{}", root.display());
@@ -220,7 +218,6 @@ fn test_parent_filter_root() {
 fn test_infolder_filter_empty_directory() {
     let temp_dir = TempDir::new("empty_dir_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     // Create empty directory
     let empty_dir = root_path.join("empty");
@@ -244,7 +241,7 @@ fn test_infolder_filter_empty_directory() {
 
 #[test]
 fn test_parent_infolder_difference() {
-    let (mut cache, root) = build_nested_cache();
+    let (mut cache, root, _temp_dir) = build_nested_cache();
 
     let src_path = root.join("src");
 
@@ -286,7 +283,7 @@ fn test_parent_infolder_difference() {
 
 #[test]
 fn test_parent_filter_path_validation() {
-    let (mut cache, _root) = build_nested_cache();
+    let (mut cache, _root, _temp_dir) = build_nested_cache();
 
     // Test with path outside the indexed root (should error)
     let outside_path = PathBuf::from("/some/random/path");
@@ -302,7 +299,7 @@ fn test_parent_filter_path_validation() {
 
 #[test]
 fn test_infolder_filter_path_validation() {
-    let (mut cache, _root) = build_nested_cache();
+    let (mut cache, _root, _temp_dir) = build_nested_cache();
 
     // Test with path outside the indexed root (should error)
     let outside_path = PathBuf::from("/some/random/path");
@@ -318,7 +315,7 @@ fn test_infolder_filter_path_validation() {
 
 #[test]
 fn test_parent_with_boolean_operators() {
-    let (mut cache, root) = build_nested_cache();
+    let (mut cache, root, _temp_dir) = build_nested_cache();
 
     let src_path = root.join("src");
     let tests_path = root.join("tests");
@@ -347,7 +344,7 @@ fn test_parent_with_boolean_operators() {
 
 #[test]
 fn test_infolder_with_negation() {
-    let (mut cache, root) = build_nested_cache();
+    let (mut cache, root, _temp_dir) = build_nested_cache();
 
     let src_path = root.join("src");
 

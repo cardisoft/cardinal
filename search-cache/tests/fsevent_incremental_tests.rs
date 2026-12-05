@@ -7,10 +7,9 @@ use search_cancel::CancellationToken;
 use std::path::PathBuf;
 use tempdir::TempDir;
 
-fn build_initial_cache(files: &[&str]) -> (SearchCache, PathBuf) {
+fn build_initial_cache(files: &[&str]) -> (SearchCache, PathBuf, TempDir) {
     let temp_dir = TempDir::new("fsevent_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     for file in files {
         let full = root_path.join(file);
@@ -21,13 +20,13 @@ fn build_initial_cache(files: &[&str]) -> (SearchCache, PathBuf) {
     }
 
     let cache = SearchCache::walk_fs(&root_path);
-    (cache, root_path)
+    (cache, root_path, temp_dir)
 }
 
 #[test]
 fn test_handle_single_file_creation() {
     let initial_files = ["existing1.txt", "existing2.txt"];
-    let (mut cache, root) = build_initial_cache(&initial_files);
+    let (mut cache, root, _temp_dir) = build_initial_cache(&initial_files);
 
     let initial_count = cache.get_total_files();
 
@@ -65,7 +64,7 @@ fn test_handle_single_file_creation() {
 #[test]
 fn test_handle_file_removal() {
     let initial_files = ["file1.txt", "file2.txt", "file3.txt"];
-    let (mut cache, root) = build_initial_cache(&initial_files);
+    let (mut cache, root, _temp_dir) = build_initial_cache(&initial_files);
 
     // Verify file exists initially
     let search_result = cache
@@ -102,7 +101,7 @@ fn test_handle_file_removal() {
 #[test]
 fn test_handle_directory_creation() {
     let initial_files = ["file1.txt"];
-    let (mut cache, root) = build_initial_cache(&initial_files);
+    let (mut cache, root, _temp_dir) = build_initial_cache(&initial_files);
 
     // Create new directory with files
     let new_dir = root.join("new_directory");
@@ -133,7 +132,7 @@ fn test_handle_directory_creation() {
 #[test]
 fn test_handle_directory_removal() {
     let initial_files = ["dir/file1.txt", "dir/file2.txt", "other.txt"];
-    let (mut cache, root) = build_initial_cache(&initial_files);
+    let (mut cache, root, _temp_dir) = build_initial_cache(&initial_files);
 
     // Verify files in directory are searchable
     let search_result = cache
@@ -177,7 +176,7 @@ fn test_handle_directory_removal() {
 #[test]
 fn test_handle_file_rename() {
     let initial_files = ["old_name.txt", "other.txt"];
-    let (mut cache, root) = build_initial_cache(&initial_files);
+    let (mut cache, root, _temp_dir) = build_initial_cache(&initial_files);
 
     // Verify old name is searchable
     let search_result = cache
@@ -226,7 +225,7 @@ fn test_handle_file_rename() {
 #[test]
 fn test_handle_modified_event() {
     let initial_files = ["modified.txt"];
-    let (mut cache, root) = build_initial_cache(&initial_files);
+    let (mut cache, root, _temp_dir) = build_initial_cache(&initial_files);
 
     let modified_file = root.join("modified.txt");
 
@@ -253,7 +252,7 @@ fn test_handle_modified_event() {
 #[test]
 fn test_batch_events_same_directory() {
     let initial_files = ["base.txt"];
-    let (mut cache, root) = build_initial_cache(&initial_files);
+    let (mut cache, root, _temp_dir) = build_initial_cache(&initial_files);
 
     // Create multiple files in same directory
     let dir = root.join("batch_dir");
@@ -293,7 +292,7 @@ fn test_batch_events_same_directory() {
 #[test]
 fn test_nested_directory_operations() {
     let initial_files = ["root.txt"];
-    let (mut cache, root) = build_initial_cache(&initial_files);
+    let (mut cache, root, _temp_dir) = build_initial_cache(&initial_files);
 
     // Create nested directory structure
     let deep_path = root.join("a/b/c/d");
@@ -339,7 +338,7 @@ fn test_nested_directory_operations() {
 #[test]
 fn test_event_id_tracking() {
     let initial_files = ["test.txt"];
-    let (mut cache, root) = build_initial_cache(&initial_files);
+    let (mut cache, root, _temp_dir) = build_initial_cache(&initial_files);
 
     let initial_event_id = cache.last_event_id();
 
@@ -370,7 +369,7 @@ fn test_event_id_tracking() {
 #[test]
 fn test_rescan_trigger_on_root_changed() {
     let initial_files = ["test.txt"];
-    let (mut cache, root) = build_initial_cache(&initial_files);
+    let (mut cache, root, _temp_dir) = build_initial_cache(&initial_files);
 
     // Send RootChanged event (should trigger rescan)
     let event = FsEvent {
@@ -386,7 +385,7 @@ fn test_rescan_trigger_on_root_changed() {
 #[test]
 fn test_history_done_event() {
     let initial_files = ["test.txt"];
-    let (mut cache, root) = build_initial_cache(&initial_files);
+    let (mut cache, root, _temp_dir) = build_initial_cache(&initial_files);
 
     // HistoryDone should be processed without error
     let event = FsEvent {
@@ -404,7 +403,7 @@ fn test_history_done_event() {
 #[test]
 fn test_duplicate_events_deduplicated() {
     let initial_files = ["test.txt"];
-    let (mut cache, root) = build_initial_cache(&initial_files);
+    let (mut cache, root, _temp_dir) = build_initial_cache(&initial_files);
 
     let new_file = root.join("duplicate.txt");
     std::fs::File::create(&new_file).unwrap();
@@ -447,7 +446,6 @@ fn test_duplicate_events_deduplicated() {
 fn test_events_for_ignored_paths() {
     let temp_dir = TempDir::new("ignored_paths_test").unwrap();
     let root_path = temp_dir.path().to_path_buf();
-    std::mem::forget(temp_dir);
 
     std::fs::File::create(root_path.join("included.txt")).unwrap();
 
@@ -484,7 +482,7 @@ fn test_events_for_ignored_paths() {
 #[test]
 fn test_rapid_create_delete_cycle() {
     let initial_files = ["base.txt"];
-    let (mut cache, root) = build_initial_cache(&initial_files);
+    let (mut cache, root, _temp_dir) = build_initial_cache(&initial_files);
 
     let temp_file = root.join("temp.txt");
 
