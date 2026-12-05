@@ -216,6 +216,13 @@ fn handle_event_watcher_events(
 ) {
     *processed_events += events.len();
 
+    emit_status_bar_update(
+        app_handle,
+        cache.get_total_files(),
+        *processed_events,
+        cache.rescan_count() as usize,
+    );
+
     let mut snapshots = Vec::with_capacity(events.len());
     for event in events.iter() {
         if event.flag == EventFlag::HistoryDone {
@@ -231,15 +238,16 @@ fn handle_event_watcher_events(
         }
     }
 
-    if let Err(HandleFSEError::Rescan) = cache.handle_fs_events(events) {
+    let handle_result = cache.handle_fs_events(events);
+    if let Err(HandleFSEError::Rescan) = handle_result {
         info!("Filesystem events require a full rescan");
+        emit_status_bar_update(
+            app_handle,
+            cache.get_total_files(),
+            *processed_events,
+            cache.rescan_count() as usize,
+        );
     }
-    emit_status_bar_update(
-        app_handle,
-        cache.get_total_files(),
-        *processed_events,
-        cache.rescan_count() as usize,
-    );
 
     if *history_ready && !snapshots.is_empty() {
         forward_new_events(app_handle, &snapshots);
