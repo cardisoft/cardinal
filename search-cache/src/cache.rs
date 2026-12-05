@@ -924,10 +924,10 @@ impl SearchCache {
         // Filter root rescan requests before deduplication to keep their descendant updates.
         events.retain(|event| {
             if event.flag.contains(EventFlag::HistoryDone) {
-                info!(?event, "Filesystem event history processing done");
+                info!("History processing done: {:?}", event);
             }
             if event.should_rescan(watch_root) {
-                info!(?event, "Filesystem event requests a rescan");
+                info!("Event rescan: {:?}", event);
                 needs_rescan = true;
                 return false;
             }
