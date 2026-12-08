@@ -189,6 +189,8 @@ function App() {
     closePreferences,
     trayIconEnabled,
     setTrayIconEnabled,
+    dockIconEnabled,
+    setDockIconEnabled,
     watchRoot,
     defaultWatchRoot,
     ignorePaths,
@@ -451,6 +453,8 @@ function App() {
         onSortThresholdChange={setSortThreshold}
         trayIconEnabled={trayIconEnabled}
         onTrayIconEnabledChange={setTrayIconEnabled}
+        dockIconEnabled={dockIconEnabled}
+        onDockIconEnabledChange={setDockIconEnabled}
         watchRoot={watchRoot ?? defaultWatchRoot}
         defaultWatchRoot={defaultWatchRoot}
         onWatchConfigChange={handleWatchConfigChange}

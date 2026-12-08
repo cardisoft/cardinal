@@ -131,6 +131,9 @@
     "trayIcon": {
       "label": "Mostra icona nel vassoio"
     },
+    "dockIcon": {
+      "label": "Mostra icona nel Dock"
+    },
     "sortingLimit": {
       "label": "Limite ordinamento"
     },

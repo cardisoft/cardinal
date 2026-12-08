@@ -2,6 +2,8 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { OPEN_PREFERENCES_EVENT } from '../../constants/appEvents';
 import { applyThemePreference, persistThemePreference } from '../../theme';
+import { setDockIconVisible } from '../../dock';
+import { getStoredDockIconEnabled, persistDockIconEnabled } from '../../dockIconPreference';
 import { setTrayEnabled } from '../../tray';
 import { getStoredTrayIconEnabled, persistTrayIconEnabled } from '../../trayIconPreference';
 import { setWatchConfig } from '../../utils/watchConfig';
@@ -33,6 +35,15 @@ vi.mock('../../trayIconPreference', () => ({
   persistTrayIconEnabled: vi.fn(),
 }));
 
+vi.mock('../../dockIconPreference', () => ({
+  getStoredDockIconEnabled: vi.fn(),
+  persistDockIconEnabled: vi.fn(),
+}));
+
+vi.mock('../../dock', () => ({
+  setDockIconVisible: vi.fn(),
+}));
+
 vi.mock('../../tray', () => ({
   setTrayEnabled: vi.fn(),
 }));
@@ -57,6 +68,9 @@ const mockedUseIncludePaths = vi.mocked(useIncludePaths);
 const mockedGetStoredTrayIconEnabled = vi.mocked(getStoredTrayIconEnabled);
 const mockedPersistTrayIconEnabled = vi.mocked(persistTrayIconEnabled);
 const mockedSetTrayEnabled = vi.mocked(setTrayEnabled);
+const mockedGetStoredDockIconEnabled = vi.mocked(getStoredDockIconEnabled);
+const mockedPersistDockIconEnabled = vi.mocked(persistDockIconEnabled);
+const mockedSetDockIconVisible = vi.mocked(setDockIconVisible);
 const mockedPersistThemePreference = vi.mocked(persistThemePreference);
 const mockedApplyThemePreference = vi.mocked(applyThemePreference);
 const mockedSetWatchConfig = vi.mocked(setWatchConfig);
@@ -89,6 +103,8 @@ describe('useAppPreferences', () => {
     });
     mockedGetStoredTrayIconEnabled.mockReturnValue(true);
     mockedSetTrayEnabled.mockResolvedValue(undefined);
+    mockedGetStoredDockIconEnabled.mockReturnValue(false);
+    mockedSetDockIconVisible.mockResolvedValue(undefined);
     mockedSetWatchConfig.mockResolvedValue(undefined);
     mockedInvoke.mockResolvedValue(undefined);
     mockedGetBrowserLanguage.mockReturnValue('fr-FR');
@@ -381,9 +397,12 @@ describe('useAppPreferences', () => {
     await waitFor(() => {
       expect(mockedSetTrayEnabled).toHaveBeenCalledWith(true);
     });
+    expect(mockedSetDockIconVisible).toHaveBeenCalledWith(false);
 
     mockedSetTrayEnabled.mockClear();
     mockedPersistTrayIconEnabled.mockClear();
+    mockedSetDockIconVisible.mockClear();
+    mockedPersistDockIconEnabled.mockClear();
 
     act(() => {
       window.dispatchEvent(new Event(OPEN_PREFERENCES_EVENT));
@@ -404,9 +423,39 @@ describe('useAppPreferences', () => {
       expect(mockedSetTrayEnabled).toHaveBeenCalledWith(false);
     });
     expect(mockedPersistTrayIconEnabled).toHaveBeenCalledWith(false);
+    expect(mockedSetDockIconVisible).toHaveBeenCalledWith(true);
+    expect(mockedPersistDockIconEnabled).toHaveBeenCalledWith(true);
     expect(mockedPersistThemePreference).toHaveBeenCalledWith('system');
     expect(mockedApplyThemePreference).toHaveBeenCalledWith('system');
     expect(changeLanguage).toHaveBeenCalledWith('fr-FR');
     expect(result.current.preferencesResetToken).toBe(initialToken + 1);
+  });
+
+  it('toggles the Dock icon independently of the tray icon', async () => {
+    const { result } = renderHook(() =>
+      useAppPreferences({
+        fullDiskAccessStatus: 'denied',
+        isCheckingFullDiskAccess: false,
+        refreshSearchResults,
+        i18n: { changeLanguage },
+      }),
+    );
+
+    await waitFor(() => {
+      expect(mockedSetDockIconVisible).toHaveBeenCalledWith(false);
+    });
+    mockedSetTrayEnabled.mockClear();
+    mockedSetDockIconVisible.mockClear();
+
+    act(() => {
+      result.current.setDockIconEnabled(true);
+    });
+
+    await waitFor(() => {
+      expect(mockedSetDockIconVisible).toHaveBeenCalledWith(true);
+    });
+    expect(mockedPersistDockIconEnabled).toHaveBeenCalledWith(true);
+    expect(result.current.trayIconEnabled).toBe(true);
+    expect(mockedSetTrayEnabled).not.toHaveBeenCalled();
   });
 });

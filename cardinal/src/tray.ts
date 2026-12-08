@@ -22,10 +22,6 @@ export function initializeTray(): Promise<void> {
 }
 
 export async function setTrayEnabled(enabled: boolean): Promise<void> {
-  await invoke('set_tray_activation_policy', { enabled }).catch((error) => {
-    console.error('Failed to update activation policy', error);
-  });
-
   if (enabled) {
     await initializeTray();
     return;

@@ -130,6 +130,9 @@
     "trayIcon": {
       "label": "显示托盘图标"
     },
+    "dockIcon": {
+      "label": "显示程序坞图标"
+    },
     "sortingLimit": {
       "label": "排序上限"
     },

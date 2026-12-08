@@ -131,6 +131,9 @@
     "trayIcon": {
       "label": "Tray-Symbol anzeigen"
     },
+    "dockIcon": {
+      "label": "Dock-Symbol anzeigen"
+    },
     "sortingLimit": {
       "label": "Sortierlimit"
     },

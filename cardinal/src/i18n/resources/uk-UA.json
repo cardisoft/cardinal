@@ -131,6 +131,9 @@
     "trayIcon": {
       "label": "Показувати значок у треї"
     },
+    "dockIcon": {
+      "label": "Показувати значок у Dock"
+    },
     "sortingLimit": {
       "label": "Ліміт сортування"
     },

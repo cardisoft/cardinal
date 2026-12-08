@@ -131,6 +131,9 @@
     "trayIcon": {
       "label": "إظهار أيقونة العلبة"
     },
+    "dockIcon": {
+      "label": "إظهار أيقونة Dock"
+    },
     "sortingLimit": {
       "label": "حد الفرز"
     },

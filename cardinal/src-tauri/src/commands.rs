@@ -481,13 +481,13 @@ pub async fn toggle_main_window(app: AppHandle) {
 }
 
 #[tauri::command]
-pub async fn set_tray_activation_policy(app: AppHandle, enabled: bool) {
+pub async fn set_dock_icon_visible(app: AppHandle, visible: bool) {
     let app_handle = app.clone();
     if let Err(e) = app.run_on_main_thread(move || {
-        let policy = if enabled {
-            ActivationPolicy::Accessory
-        } else {
+        let policy = if visible {
             ActivationPolicy::Regular
+        } else {
+            ActivationPolicy::Accessory
         };
         if let Err(e) = app_handle.set_activation_policy(policy) {
             error!("Failed to set activation policy: {e:?}");

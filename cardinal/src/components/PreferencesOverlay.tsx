@@ -12,6 +12,8 @@ type PreferencesOverlayProps = {
   onSortThresholdChange: (value: number) => void;
   trayIconEnabled: boolean;
   onTrayIconEnabledChange: (enabled: boolean) => void;
+  dockIconEnabled: boolean;
+  onDockIconEnabledChange: (enabled: boolean) => void;
   watchRoot: string;
   defaultWatchRoot: string;
   onWatchConfigChange: (next: {
@@ -35,6 +37,8 @@ export function PreferencesOverlay({
   onSortThresholdChange,
   trayIconEnabled,
   onTrayIconEnabledChange,
+  dockIconEnabled,
+  onDockIconEnabledChange,
   watchRoot,
   defaultWatchRoot,
   onWatchConfigChange,
@@ -193,6 +197,21 @@ export function PreferencesOverlay({
                   checked={trayIconEnabled}
                   onChange={(event) => onTrayIconEnabledChange(event.target.checked)}
                   aria-label={t('preferences.trayIcon.label')}
+                />
+                <span className="preferences-switch__track" aria-hidden="true" />
+              </label>
+            </div>
+          </div>
+          <div className="preferences-row">
+            <p className="preferences-label">{t('preferences.dockIcon.label')}</p>
+            <div className="preferences-control">
+              <label className="preferences-switch">
+                <input
+                  className="preferences-switch__input"
+                  type="checkbox"
+                  checked={dockIconEnabled}
+                  onChange={(event) => onDockIconEnabledChange(event.target.checked)}
+                  aria-label={t('preferences.dockIcon.label')}
                 />
                 <span className="preferences-switch__track" aria-hidden="true" />
               </label>

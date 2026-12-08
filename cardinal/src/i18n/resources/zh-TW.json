@@ -130,6 +130,9 @@
     "trayIcon": {
       "label": "顯示托盤圖示"
     },
+    "dockIcon": {
+      "label": "顯示 Dock 圖示"
+    },
     "sortingLimit": {
       "label": "排序上限"
     },

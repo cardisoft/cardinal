@@ -131,6 +131,9 @@
     "trayIcon": {
       "label": "트레이 아이콘 표시"
     },
+    "dockIcon": {
+      "label": "Dock 아이콘 표시"
+    },
     "sortingLimit": {
       "label": "정렬 한도"
     },
