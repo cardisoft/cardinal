@@ -15,7 +15,7 @@ env:
 jobs:
   npm:
     name: Frontend build and tests
-    runs-on: macos-14
+    runs-on: macos-latest
     defaults:
       run:
         working-directory: cardinal
