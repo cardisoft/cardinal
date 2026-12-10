@@ -26,6 +26,8 @@ const baseProps = {
   onSortThresholdChange: vi.fn(),
   trayIconEnabled: false,
   onTrayIconEnabledChange: vi.fn(),
+  dockIconEnabled: true,
+  onDockIconEnabledChange: vi.fn(),
   watchRoot: '/old/root',
   defaultWatchRoot: '/default/root',
   ignorePaths: ['/ignore/a', '/ignore/b'],
@@ -162,5 +164,22 @@ describe('PreferencesOverlay', () => {
     fireEvent.keyDown(includePathsInput, { key: 'Escape' });
 
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('PreferencesOverlay Dock icon toggle', () => {
+  it('reports Dock icon changes via onDockIconEnabledChange', () => {
+    const onDockIconEnabledChange = vi.fn();
+    render(
+      <PreferencesOverlay
+        {...baseProps}
+        dockIconEnabled
+        onDockIconEnabledChange={onDockIconEnabledChange}
+      />,
+    );
+
+    fireEvent.click(screen.getByLabelText('preferences.dockIcon.label'));
+
+    expect(onDockIconEnabledChange).toHaveBeenCalledWith(false);
   });
 });

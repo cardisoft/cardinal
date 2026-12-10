@@ -220,6 +220,8 @@ vi.mock('../hooks/useAppPreferences', () => ({
     closePreferences: vi.fn(),
     trayIconEnabled: false,
     setTrayIconEnabled: vi.fn(),
+    dockIconEnabled: true,
+    setDockIconEnabled: vi.fn(),
     watchRoot: '/',
     defaultWatchRoot: '/',
     ignorePaths: ['/Volumes'],

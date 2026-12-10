@@ -131,6 +131,9 @@
     "trayIcon": {
       "label": "Tepsi simgesini göster"
     },
+    "dockIcon": {
+      "label": "Dock simgesini göster"
+    },
     "sortingLimit": {
       "label": "Sıralama sınırı"
     },

@@ -131,6 +131,9 @@
     "trayIcon": {
       "label": "トレイアイコンを表示"
     },
+    "dockIcon": {
+      "label": "Dock にアイコンを表示"
+    },
     "sortingLimit": {
       "label": "並び替えの上限"
     },

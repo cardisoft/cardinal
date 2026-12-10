@@ -129,7 +129,10 @@
     "language": "Langue",
     "languageHint": "Changez la langue de l'interface instantanément.",
     "trayIcon": {
-      "label": "Afficher l’icône dans la barre d’état"
+      "label": "Afficher l'icône dans la barre d’état"
+    },
+    "dockIcon": {
+      "label": "Afficher l'icône dans le Dock"
     },
     "sortingLimit": {
       "label": "Limite de tri"

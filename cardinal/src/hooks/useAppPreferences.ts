@@ -4,6 +4,8 @@ import type { i18n as I18nInstance } from 'i18next';
 import { OPEN_PREFERENCES_EVENT } from '../constants/appEvents';
 import { getBrowserLanguage } from '../i18n/config';
 import { applyThemePreference, persistThemePreference } from '../theme';
+import { setDockIconVisible } from '../dock';
+import { getStoredDockIconEnabled, persistDockIconEnabled } from '../dockIconPreference';
 import { setTrayEnabled } from '../tray';
 import { getStoredTrayIconEnabled, persistTrayIconEnabled } from '../trayIconPreference';
 import { setWatchConfig } from '../utils/watchConfig';
@@ -30,6 +32,8 @@ type UseAppPreferencesResult = {
   closePreferences: () => void;
   trayIconEnabled: boolean;
   setTrayIconEnabled: (enabled: boolean) => void;
+  dockIconEnabled: boolean;
+  setDockIconEnabled: (enabled: boolean) => void;
   watchRoot: string;
   defaultWatchRoot: string;
   ignorePaths: string[];
@@ -45,7 +49,7 @@ const areStringArraysEqual = (left: string[], right: string[]): boolean =>
   left.length === right.length && left.every((value, index) => value === right[index]);
 
 /**
- * Manages app preferences including watch config, tray, theme, language, and overlay state.
+ * Manages app preferences including watch config, tray, Dock icon, theme, language, and overlay state.
  * Provides actions for updating watch settings and resetting preferences to defaults.
  */
 export function useAppPreferences({
@@ -60,12 +64,18 @@ export function useAppPreferences({
   const logicStartedRef = useRef(false);
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
   const [trayIconEnabled, setTrayIconEnabled] = useState<boolean>(() => getStoredTrayIconEnabled());
+  const [dockIconEnabled, setDockIconEnabled] = useState<boolean>(() => getStoredDockIconEnabled());
   const [preferencesResetToken, setPreferencesResetToken] = useState(0);
 
   useEffect(() => {
     persistTrayIconEnabled(trayIconEnabled);
     void setTrayEnabled(trayIconEnabled);
   }, [trayIconEnabled]);
+
+  useEffect(() => {
+    persistDockIconEnabled(dockIconEnabled);
+    void setDockIconVisible(dockIconEnabled);
+  }, [dockIconEnabled]);
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -138,6 +148,7 @@ export function useAppPreferences({
 
   const handleResetPreferences = useCallback(() => {
     setTrayIconEnabled(false);
+    setDockIconEnabled(true);
     persistThemePreference('system');
     applyThemePreference('system');
     const nextLanguage = getBrowserLanguage();
@@ -152,6 +163,8 @@ export function useAppPreferences({
     closePreferences,
     trayIconEnabled,
     setTrayIconEnabled,
+    dockIconEnabled,
+    setDockIconEnabled,
     watchRoot,
     defaultWatchRoot,
     ignorePaths,
