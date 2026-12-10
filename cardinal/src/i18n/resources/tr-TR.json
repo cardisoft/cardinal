@@ -131,6 +131,9 @@
     "trayIcon": {
       "label": "Tepsi simgesini göster"
     },
+    "hideAfterOpen": {
+      "label": "Dosya açıldıktan sonra pencereyi gizle"
+    },
     "sortingLimit": {
       "label": "Sıralama sınırı"
     },

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { getWatchRootValidation, isPathInputValid } from '../utils/watchRoot';
 import ThemeSwitcher from './ThemeSwitcher';
 import LanguageSwitcher from './LanguageSwitcher';
+import { getStoredHideAfterOpen, persistHideAfterOpen } from '../hideAfterOpenPreference';
 
 type PreferencesOverlayProps = {
   open: boolean;
@@ -46,6 +47,7 @@ export function PreferencesOverlay({
   themeResetToken,
 }: PreferencesOverlayProps): React.JSX.Element | null {
   const { t } = useTranslation();
+  const [hideAfterOpen, setHideAfterOpen] = useState<boolean>(() => getStoredHideAfterOpen());
   const [thresholdInput, setThresholdInput] = useState<string>(() => sortThreshold.toString());
   const [watchRootInput, setWatchRootInput] = useState<string>(() => watchRoot);
   const [ignorePathsInput, setIgnorePathsInput] = useState<string>(() => ignorePaths.join('\n'));
@@ -144,7 +146,13 @@ export function PreferencesOverlay({
     onClose();
   };
 
+  const handleHideAfterOpenChange = (enabled: boolean): void => {
+    setHideAfterOpen(enabled);
+    persistHideAfterOpen(enabled);
+  };
+
   const handleReset = (): void => {
+    handleHideAfterOpenChange(false);
     setThresholdInput(defaultSortThreshold.toString());
     setWatchRootInput(defaultWatchRoot);
     setIgnorePathsInput(defaultIgnorePaths.join('\n'));
@@ -193,6 +201,21 @@ export function PreferencesOverlay({
                   checked={trayIconEnabled}
                   onChange={(event) => onTrayIconEnabledChange(event.target.checked)}
                   aria-label={t('preferences.trayIcon.label')}
+                />
+                <span className="preferences-switch__track" aria-hidden="true" />
+              </label>
+            </div>
+          </div>
+          <div className="preferences-row">
+            <p className="preferences-label">{t('preferences.hideAfterOpen.label')}</p>
+            <div className="preferences-control">
+              <label className="preferences-switch">
+                <input
+                  className="preferences-switch__input"
+                  type="checkbox"
+                  checked={hideAfterOpen}
+                  onChange={(event) => handleHideAfterOpenChange(event.target.checked)}
+                  aria-label={t('preferences.hideAfterOpen.label')}
                 />
                 <span className="preferences-switch__track" aria-hidden="true" />
               </label>

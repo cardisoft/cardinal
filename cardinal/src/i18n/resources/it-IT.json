@@ -131,6 +131,9 @@
     "trayIcon": {
       "label": "Mostra icona nel vassoio"
     },
+    "hideAfterOpen": {
+      "label": "Nascondi la finestra dopo aver aperto un file"
+    },
     "sortingLimit": {
       "label": "Limite ordinamento"
     },

@@ -130,6 +130,9 @@
     "trayIcon": {
       "label": "顯示托盤圖示"
     },
+    "hideAfterOpen": {
+      "label": "開啟檔案後隱藏視窗"
+    },
     "sortingLimit": {
       "label": "排序上限"
     },
