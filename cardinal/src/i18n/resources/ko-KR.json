@@ -131,6 +131,9 @@
     "trayIcon": {
       "label": "트레이 아이콘 표시"
     },
+    "hideAfterOpen": {
+      "label": "파일을 연 후 창 숨기기"
+    },
     "sortingLimit": {
       "label": "정렬 한도"
     },

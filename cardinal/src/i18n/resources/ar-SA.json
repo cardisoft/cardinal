@@ -131,6 +131,9 @@
     "trayIcon": {
       "label": "إظهار أيقونة العلبة"
     },
+    "hideAfterOpen": {
+      "label": "إخفاء النافذة بعد فتح ملف"
+    },
     "sortingLimit": {
       "label": "حد الفرز"
     },

@@ -130,6 +130,9 @@
     "trayIcon": {
       "label": "显示托盘图标"
     },
+    "hideAfterOpen": {
+      "label": "打开文件后隐藏窗口"
+    },
     "sortingLimit": {
       "label": "排序上限"
     },

@@ -131,6 +131,9 @@
     "trayIcon": {
       "label": "トレイアイコンを表示"
     },
+    "hideAfterOpen": {
+      "label": "ファイルを開いたらウィンドウを隠す"
+    },
     "sortingLimit": {
       "label": "並び替えの上限"
     },

@@ -121,6 +121,9 @@
     "trayIcon": {
       "label": "ट्रे आइकन दिखाएँ"
     },
+    "hideAfterOpen": {
+      "label": "फ़ाइल खोलने के बाद विंडो छिपाएँ"
+    },
     "sortingLimit": {
       "label": "सॉर्टिंग सीमा"
     },
