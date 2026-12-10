@@ -438,14 +438,14 @@ pub fn set_watch_config(
 
 #[tauri::command]
 pub async fn open_in_finder(path: String) {
-    if let Err(e) = Command::new("open").arg("-R").arg(&path).spawn() {
+    if let Err(e) = Command::new("open").arg("-R").arg("--").arg(&path).spawn() {
         error!("Failed to reveal path in Finder: {e}");
     }
 }
 
 #[tauri::command]
 pub async fn open_path(path: String) {
-    if let Err(e) = Command::new("open").arg(&path).spawn() {
+    if let Err(e) = Command::new("open").arg("--").arg(&path).spawn() {
         error!("Failed to open path: {e}");
     }
 }
